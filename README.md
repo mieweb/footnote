@@ -199,6 +199,12 @@ docidx mcp --db ./.footnote                      # Start MCP server (stdio)
 | `/ask` | POST | Ask with JSON body `{"question": "..."}` |
 | `/ask/stream?q=...` | GET | Streaming SSE response (real-time tokens) |
 
+Set `FOOTNOTE_PUBLICATION_DIR` to the absolute path of a trusted local directory to
+customize the hosted UI. Supply `index.html` for the search page (keep the element
+IDs used by `src/ui/script.js`), `header.html` for the shared navigation, and
+`publication.css` for its styles. The server inserts the header and stylesheet
+into the search, browse and document pages at startup or as it renders them.
+
 **JSON Response Format:**
 ```json
 {
