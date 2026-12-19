@@ -24,6 +24,7 @@ import { createEmbedder, Embedder } from '../embedder/embedder.js';
 import { SqliteStore } from '../storage/sqlite.js';
 import { readManifest, DEFAULT_SYSTEM_PROMPT, ManifestData } from '../storage/manifest.js';
 import { loadProjectConfig, resolveContentRoot } from '../config/index.js';
+import { renderPublicationPage } from './publication.js';
 
 const args = minimist(process.argv.slice(2), {
   string: ['db', 'model', 'port', 'examples', 'host'],
@@ -1758,18 +1759,12 @@ async function startServer(app: AppContext, port: number, host: string = '127.0.
   const uiDir = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'ui');
   // Optional, operator-controlled templates for a publication hosting this UI.
   const publicationDir = process.env.FOOTNOTE_PUBLICATION_DIR;
-  const publication = publicationDir && {
+  const publication = publicationDir ? {
     header: fs.readFileSync(path.join(publicationDir, 'header.html'), 'utf8'),
     css: fs.readFileSync(path.join(publicationDir, 'publication.css'), 'utf8'),
     index: fs.readFileSync(path.join(publicationDir, 'index.html'), 'utf8'),
-  };
-  function renderPage(html: string): string {
-    if (!publication) return html;
-    return html
-      .replace('</head>', () => `<style>\n${publication.css}\n</style>\n</head>`)
-      .replace('<body>', () => `<body>\n${publication.header}\n<main class="footnote-page">`)
-      .replace('</body>', '</main>\n</body>');
-  }
+  } : undefined;
+
   const server = http.createServer(async (req, res) => {
     // CORS headers
     res.setHeader('Access-Control-Allow-Origin', '*');
@@ -1799,7 +1794,7 @@ async function startServer(app: AppContext, port: number, host: string = '127.0.
         const isHome = staticMatch.file === 'index.html';
         const content = isHome && publication ? publication.index : fs.readFileSync(filePath, 'utf-8');
         res.writeHead(200, { 'Content-Type': staticMatch.type });
-        res.end(isHome ? renderPage(content) : content);
+        res.end(isHome ? renderPublicationPage(content, publication) : content);
       } catch (err) {
         res.writeHead(500, { 'Content-Type': 'text/plain' });
         res.end(`Error loading ${staticMatch.file}`);
@@ -1904,7 +1899,7 @@ async function startServer(app: AppContext, port: number, host: string = '127.0.
 </body>
 </html>`;
       res.writeHead(200, { 'Content-Type': 'text/html' });
-      res.end(renderPage(html));
+      res.end(renderPublicationPage(html, publication));
       return;
     }
 
@@ -2299,7 +2294,7 @@ async function startServer(app: AppContext, port: number, host: string = '127.0.
 </body>
 </html>`;
         res.writeHead(200, { 'Content-Type': 'text/html' });
-        res.end(renderPage(html));
+        res.end(renderPublicationPage(html, publication));
         return;
       }
     }
