@@ -39,3 +39,13 @@ test('ignores tag-shaped text in scripts, styles and comments', () => {
     prefix + '<style>\n' + publication.css + '\n</style>\n</head><body>\n' +
     publication.header + '\n<main class="footnote-page">' + content + '</main>\n' + suffix);
 });
+
+test('uses a neutral wrapper when the author already supplied a main landmark', () => {
+  for (const landmark of ['<MAIN id="content">Search</MAIN>', '<section role="main">Search</section>']) {
+    const content = '<div>' + landmark + '</div>';
+    const html = '<html><head></head><body>' + content + '</body></html>';
+    const result = renderPublicationPage(html, publication);
+    assert.ok(result.includes(publication.header + '\n<div class="footnote-page">' + content + '</div>'));
+    assert.doesNotMatch(result, /<main class="footnote-page">/i);
+  }
+});
