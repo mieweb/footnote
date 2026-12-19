@@ -72,6 +72,7 @@
     "@anthropic-ai/tokenizer": "^0.0.4",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@types/pdf-parse": "^1.1.5",
+    "aria-query": "^5.3.2",
     "better-sqlite3": "^11.6.0",
     "fast-xml-parser": "^5.12.1",
     "js-yaml": "^5.6.0",
@@ -80,6 +81,7 @@
     "mdast-util-to-string": "^4.0.0",
     "minimist": "^1.2.8",
     "openai": "^7.76.0",
+    "parse5": "^7.3.0",
     "pdf-parse": "^2.4.5",
     "pdfjs-dist": "^6.5.438",
     "remark-parse": "^11.0.0",
@@ -92,6 +94,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/aria-query": "^5.0.4",
     "@types/better-sqlite3": "^7.6.12",
     "@types/js-yaml": "^4.0.9",
     "@types/minimist": "^1.2.5",
