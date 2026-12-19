@@ -27,3 +27,15 @@ test('does not insert an unmatched main tag when a body tag is omitted', () => {
     assert.equal(renderPublicationPage(html, publication), html);
   }
 });
+
+test('ignores tag-shaped text in scripts, styles and comments', () => {
+  const prefix = '<!doctype html><!-- <body>preview</body> --><html><head>' +
+    '<script>const template = "<body>Preview</body></head>";</script>' +
+    '<style>p::after { content: "</head><body>"; }</style>';
+  const content = '<script>const close = "</body>";</script>Search';
+  const suffix = '</body><!-- </body> --></html>';
+  const html = prefix + '</head><body>' + content + suffix;
+  assert.equal(renderPublicationPage(html, publication),
+    prefix + '<style>\n' + publication.css + '\n</style>\n</head><body>\n' +
+    publication.header + '\n<main class="footnote-page">' + content + '</main>\n' + suffix);
+});

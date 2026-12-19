@@ -80,6 +80,7 @@
     "mdast-util-to-string": "^4.0.0",
     "minimist": "^1.2.8",
     "openai": "^7.10.0",
+    "parse5": "^7.3.0",
     "pdf-parse": "^2.4.5",
     "pdfjs-dist": "^6.3.289",
     "remark-parse": "^11.0.0",
