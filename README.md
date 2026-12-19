@@ -228,8 +228,13 @@ docidx mcp --db ./.footnote                      # Start MCP server (stdio)
 Set `FOOTNOTE_PUBLICATION_DIR` to the absolute path of a trusted local directory to
 customize the hosted UI. Supply `index.html` for the search page (keep the element
 IDs used by `src/ui/script.js`), `header.html` for the shared navigation, and
-`publication.css` for its styles. The server inserts the header and stylesheet
-into the search, browse and document pages at startup or as it renders them.
+`publication.css` for its styles. Include an opening `<body>` tag in the search
+template. The closing `</body>` is optional.
+
+The server adds the header and stylesheet to the search, browse and document
+pages it serves. Leave the index’s `base_url` unset to open citations in this
+local viewer. A configured external base URL sends readers to that site, which
+controls its own navigation.
 
 **JSON Response Format:**
 ```json

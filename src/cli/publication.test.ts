@@ -22,9 +22,15 @@ test('brands pages with plain, attributed and uppercase body tags without changi
   }
 });
 
-test('does not insert an unmatched main tag when a body tag is omitted', () => {
-  for (const html of ['Search</body>', '<body>Search']) {
-    assert.equal(renderPublicationPage(html, publication), html);
+test('leaves fragments without an explicit body start tag unchanged', () => {
+  assert.equal(renderPublicationPage('Search</body>', publication), 'Search</body>');
+});
+
+test('closes the wrapper before the document ends when the body end tag is omitted', () => {
+  for (const suffix of ['', '</HTML>']) {
+    const html = '<html><head></head><body>Search' + suffix;
+    const result = renderPublicationPage(html, publication);
+    assert.ok(result.endsWith(publication.header + '\n<main class="footnote-page">Search</main>\n' + suffix));
   }
 });
 
@@ -47,5 +53,27 @@ test('uses a neutral wrapper when the author already supplied a main landmark', 
     const result = renderPublicationPage(html, publication);
     assert.ok(result.includes(publication.header + '\n<div class="footnote-page">' + content + '</div>'));
     assert.doesNotMatch(result, /<main class="footnote-page">/i);
+  }
+});
+
+test('includes the body itself when checking for a main landmark', () => {
+  const html = '<html><head></head><body role="main">Search</body></html>';
+  const result = renderPublicationPage(html, publication);
+  assert.ok(result.includes('<body role="main">\n' + publication.header +
+    '\n<div class="footnote-page">Search</div>\n</body>'));
+});
+
+test('uses the first recognized, non-abstract role in an ordered fallback list', () => {
+  for (const [role, wrapper] of [
+    ['main region', 'div'],
+    ['region main', 'main'],
+    ['unknown landmark\tMAIN region', 'div'],
+    ['unknown navigation main', 'main'],
+    ['domain', 'main'],
+  ]) {
+    const content = `<section role="${role}">Search</section>`;
+    const html = `<html><head></head><body>${content}</body></html>`;
+    assert.ok(renderPublicationPage(html, publication).includes(
+      `<${wrapper} class="footnote-page">${content}</${wrapper}>`), role);
   }
 });
